@@ -4,6 +4,8 @@ package hu.bme.mit.ftsrg.hypernate.registry;
 import com.jcabi.aspects.Loggable;
 import hu.bme.mit.ftsrg.hypernate.annotations.AttributeInfo;
 import hu.bme.mit.ftsrg.hypernate.annotations.PrimaryKey;
+import hu.bme.mit.ftsrg.hypernate.query.QueryBuilder;
+import hu.bme.mit.ftsrg.hypernate.query.RichQuery;
 import hu.bme.mit.ftsrg.hypernate.util.JSON;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -204,6 +206,28 @@ public class Registry {
               return EntityUtil.fromBuffer(value, clazz);
             })
         .collect(Collectors.toList());
+  }
+
+  /**
+   * Create a fluent query builder for rich queries with WHERE conditions, sorting, and limiting.
+   *
+   * <p>Example usage:
+   *
+   * <pre>
+   * List&lt;Asset&gt; results = registry.query(Asset.class)
+   *     .where("color").is("blue")
+   *     .and("size").greaterThan(10)
+   *     .sortBy("value", SortOrder.DESC)
+   *     .limit(50)
+   *     .execute();
+   * </pre>
+   *
+   * @param clazz the class of entities to query
+   * @return a fluent query builder for the entity type
+   * @param <T> the entity type
+   */
+  public <T> RichQuery.WhereClauseProxy<T> query(final Class<T> clazz) {
+    return new QueryBuilder<>(clazz, this);
   }
 
   @Loggable(Loggable.DEBUG)
